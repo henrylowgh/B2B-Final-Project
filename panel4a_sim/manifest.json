@@ -1,0 +1,176 @@
+{
+  "figure": "Fig. 4a (Verma et al., Biophys. J. 2024)",
+  "description": "Simulated homogeneous two-state ensembles used to reproduce the effect of trajectory length on p01 inferred by composite vs global HMMs.",
+  "source_module": "tmaven_paper/simulate/simulate_hom.py",
+  "call": "simulate_hom(rep, n_ensembles, n_molecules, T, snr)",
+  "seed_formula": "seed = rep * N (dataset_number = 0)",
+  "nesting": "All four T conditions use the same seeds, so longer trajectories are truncations of the same chains.",
+  "parameters": {
+    "snr": 9.0,
+    "n_molecules": 200,
+    "n_ensembles": 100,
+    "trajectory_lengths": [
+      100,
+      300,
+      1000,
+      3000
+    ],
+    "mu": [
+      0.0,
+      1.0
+    ],
+    "sigma": [
+      0.1111111111111111,
+      0.1111111111111111
+    ],
+    "pi": [
+      0.6,
+      0.4
+    ],
+    "transition": [
+      [
+        0.98,
+        0.02
+      ],
+      [
+        0.03,
+        0.97
+      ]
+    ],
+    "true_p01": 0.02,
+    "true_p10": 0.03
+  },
+  "arrays": {
+    "traces": "float64 (n_molecules, T) noisy signal -- FIT THIS",
+    "vits": "uint8 (n_molecules, T) noiseless idealization (QC only)",
+    "chains": "uint8 (n_molecules, T) true hidden states (QC only)"
+  },
+  "layout": "traces/T####/rep###.npz",
+  "environment": {
+    "created_utc": "2026-12-02T16:55:42+00:00",
+    "python": "3.12.15",
+    "numpy": "1.26.4",
+    "numba": "0.68.1",
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "hostname": "YazdanPC",
+    "tmaven_paper_commit": "81bb267f6fcc4f04eb26c3a63f93d4af46b2fffc",
+    "tmaven_commit": "10f4230b6d13c6d2ad67b05d801696b4a40eff4a",
+    "bundle_layout": "traces/T####/rep###.npz",
+    "seed_formula": "seed = rep * N (dataset_number = 0)"
+  },
+  "qc": {
+    "per_T": {
+      "100": {
+        "n_ensembles": 100,
+        "shape": [
+          200,
+          100
+        ],
+        "trace_mean": 0.40571574066710037,
+        "trace_std": 0.5034648859567076,
+        "occupancy_state1": 0.4057835,
+        "p01_mean": 0.020276928413525828,
+        "p01_std": 0.001386838701386175,
+        "p10_mean": 0.0296801278897294,
+        "p10_std": 0.0017974744615761127,
+        "nans": 0
+      },
+      "300": {
+        "n_ensembles": 100,
+        "shape": [
+          200,
+          300
+        ],
+        "trace_mean": 0.40320704244112776,
+        "trace_std": 0.5029282421688115,
+        "occupancy_state1": 0.403195,
+        "p01_mean": 0.020085876580387626,
+        "p01_std": 0.0007439003033678944,
+        "p10_mean": 0.029793722686285325,
+        "p10_std": 0.0010509867662334576,
+        "nans": 0
+      },
+      "1000": {
+        "n_ensembles": 100,
+        "shape": [
+          200,
+          1000
+        ],
+        "trace_mean": 0.40191317414768796,
+        "trace_std": 0.5027266583431366,
+        "occupancy_state1": 0.40191115,
+        "p01_mean": 0.0200757775112602,
+        "p01_std": 0.0003972709411360721,
+        "p10_mean": 0.02988496756536385,
+        "p10_std": 0.0005507574594422615,
+        "nans": 0
+      },
+      "3000": {
+        "n_ensembles": 100,
+        "shape": [
+          200,
+          3000
+        ],
+        "trace_mean": 0.4007613542362621,
+        "trace_std": 0.5024707094533524,
+        "occupancy_state1": 0.40074313333333333,
+        "p01_mean": 0.020031771102731924,
+        "p01_std": 0.00023550987467055217,
+        "p10_mean": 0.029961925949070455,
+        "p10_std": 0.0003327605389231807,
+        "nans": 0
+      }
+    },
+    "pooled": {
+      "trace_mean": 0.40130248264898244,
+      "trace_std": 0.5025836782539491,
+      "occupancy_state1": 0.4012903181818182,
+      "p01_mean": 0.02011758840197639,
+      "p10_mean": 0.029830186022612257,
+      "n_files": 400,
+      "total_bytes": 678689512
+    },
+    "checks": [
+      {
+        "name": "all files present",
+        "pass": true,
+        "detail": "400 == 400"
+      },
+      {
+        "name": "no NaNs in traces",
+        "pass": true,
+        "detail": {
+          "100": 0,
+          "300": 0,
+          "1000": 0,
+          "3000": 0
+        }
+      },
+      {
+        "name": "trace mean ~ 0.40",
+        "pass": true,
+        "detail": "0.4013"
+      },
+      {
+        "name": "trace std ~ expected",
+        "pass": true,
+        "detail": "0.5026 vs 0.5023"
+      },
+      {
+        "name": "state-1 occupancy ~ 0.40",
+        "pass": true,
+        "detail": "0.4013"
+      },
+      {
+        "name": "true p01 ~ 0.020",
+        "pass": true,
+        "detail": "0.0201"
+      },
+      {
+        "name": "true p10 ~ 0.030",
+        "pass": true,
+        "detail": "0.0298"
+      }
+    ]
+  }
+}

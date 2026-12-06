@@ -1,0 +1,12 @@
+Fig. 4a simulation bundle is ready.
+
+- 100 ensembles x 200 molecules x T = [100, 300, 1000, 3000]
+- 2-state homogeneous, true p01 = 0.02, p10 = 0.03, snr = 9.0, deterministic seeds
+- `traces/T####/rep###.npz["traces"]` (float64) is what you fit
+- Run: `python run_models_from_sim.py composite --sim-dir .` then `... global`
+- REQUIRED: tMAVEN v0.2.3 (tMAVEN 0.3.0 renamed prior_strengths -> priors and
+  will crash the paper's composite analyzer)
+- Output: Resultdicts_2_hom_9.0_{composite,global}_changeT.p in figures/results
+- Then execute cell 13 of figures/Main_Homogenous.ipynb from inside figures/
+
+See README.md for details. qc/ shows the simulation is unbiased at every T.

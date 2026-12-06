@@ -1,0 +1,26 @@
+Fig. 4a simulation QC
+========================================================================
+bundle      : /run/media/yazdan/abfa5d02-b135-4cd9-86ee-87cf5ba58f99/Yazdan/School/Columbia/Course and Research/Bytes to Bio/tmaven/panel4a_sim
+conditions  : [100, 300, 1000, 3000]
+ensembles/T : 100
+molecules   : 200
+snr         : 9.0
+files       : 400
+size        : 678.7 MB
+
+Per trajectory length (statistics over 100 ensembles):
+     T    n        shape   tr_mean   tr_std    occ1  p01_mean   p01_std  p10_mean
+---------------------------------------------------------------------------------
+   100  100   (200, 100)    0.4057   0.5035  0.4058   0.02028   0.00139   0.02968
+   300  100   (200, 300)    0.4032   0.5029  0.4032   0.02009   0.00074   0.02979
+  1000  100  (200, 1000)    0.4019   0.5027  0.4019   0.02008   0.00040   0.02988
+  3000  100  (200, 3000)    0.4008   0.5025  0.4007   0.02003   0.00024   0.02996
+
+Checks:
+  [PASS] all files present: 400 == 400
+  [PASS] no NaNs in traces: {'100': 0, '300': 0, '1000': 0, '3000': 0}
+  [PASS] trace mean ~ 0.40: 0.4013
+  [PASS] trace std ~ expected: 0.5026 vs 0.5023
+  [PASS] state-1 occupancy ~ 0.40: 0.4013
+  [PASS] true p01 ~ 0.020: 0.0201
+  [PASS] true p10 ~ 0.030: 0.0298
