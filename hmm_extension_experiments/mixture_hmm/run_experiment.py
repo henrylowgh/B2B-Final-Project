@@ -1,4 +1,7 @@
-"""Compare two ways to recover slow and fast molecules from the same simulated traces."""
+"""Compare two ways to recover slow and fast molecules from the same simulated traces"""
+# The first uses a sequential baseline: fit each molecule to individual HMM, 
+# cluster its log switching rates, then refit one HMM per cluster.
+# The second uses a mixture of HMMs, which fits two classes simultaneously to all molecules.
 
 import csv
 import os
@@ -21,11 +24,11 @@ from model import SNR, fit_mixture, scaled_emissions
 LENGTHS = (100, 300, 1000)
 REPLICATES = 20
 MOLECULES = 200
-# rows are slow and fast; columns are p01 and p10, used only for evaluation
+# rows are slow and fast. columns are p01 and p10, used only for evaluation
 TRUE_RATES = np.array([[0.02, 0.03], [0.06, 0.09]])
 
 
-def simulate_ensemble(rep, frames):
+def simulate_ensemble(rep, frames): # generate an ensemble of traces and their true classes
     traces, _, _ = simulate_hetstat(rep, 100, MOLECULES, frames, SNR, prop=0.5)
     labels = np.zeros(MOLECULES, dtype=int)
     labels[:MOLECULES // 2] = 1  # the simulator lists fast molecules first

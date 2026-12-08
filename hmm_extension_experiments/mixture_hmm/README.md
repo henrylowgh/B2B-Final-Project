@@ -1,52 +1,28 @@
 # Can short fluorescence traces distinguish slow and fast molecules?
 
-Two molecules can visit the same fluorescence levels but switch between them at different
-rates. We asked whether fitting two hidden Markov models (HMMs) jointly helps identify
-each molecule's kinetic class and estimate its switching probabilities.
+Molecules can have the same fluorescence states but switch between them at different rates. The tMAVEN paper showed that slow and fast kinetic populations could be distinguished. We wanted to see whether fitting a mixture of two HMMs could identify which population each molecule belongs to, especially from short traces.
 
 ## Simulation
 
-We used the static-heterogeneity simulator from Verma et al. (2024). Each ensemble has
-100 slow and 100 fast molecules. A molecule keeps its kinetic class for the whole trace.
-The transition matrices give the probability of the next fluorescence state (columns)
-given the current state (rows, ordered 0 then 1).
-[Paper](https://doi.org/10.1016/j.bpj.2024.01.022) · [Simulator](../../panel4a_sim/code/tmaven_paper/simulate/simulate_hetstat.py)
+We used the original [static-heterogeneity simulator](../../panel4a_sim/code/tmaven_paper/simulate/simulate_hetstat.py) from [Verma et al. (2024)](https://doi.org/10.1016/j.bpj.2024.01.022). Each ensemble has 100 slow and 100 fast molecules, with class membership fixed throughout each trajectory.
 
 | Class | From state 0 to (0, 1) | From state 1 to (0, 1) |
 |---|---|---|
 | Slow | (0.98, 0.02) | (0.03, 0.97) |
 | Fast | (0.94, 0.06) | (0.09, 0.91) |
 
-Both methods know the fluorescence means (0 and 1), the shared standard deviation (1/9),
-and the initial state probabilities (0.6 and 0.4). We used replicate IDs 0–19 at each
-length. The simulator gives molecule j seed `20000 + 200*rep + j`, so shorter hidden chains
-are prefixes of longer ones. We shuffled molecules with seed `[20261204, rep]` before fitting
-because the simulator lists fast molecules first.
+We generated 20 ensembles at each length (100, 300, and 1,000 frames) and shuffled the molecules before fitting to remove the simulator's class ordering. Both methods use the known fluorescence means (0 and 1), standard deviation (1/9), and initial probabilities (0.6 and 0.4).
 
-## Two ways to fit the same traces
+## Comparing two approaches
 
-- **Sequential.** Fit a two-state HMM to each molecule. Cluster its two log switching
-  probabilities with K-means, then pool the traces in each cluster to refit its transition
-  matrix. A trace that never visits a state gives little information about departures from
-  that state. For clustering, we substitute the ensemble median for that rate when expected
-  occupancy before a transition is below half a frame. Rates are floored at 1/(frames − 1)
-  before taking logs, so zero-switch traces can still contribute.
-- **Joint mixture.** Forward–backward gives the likelihood and expected transition counts
-  of each whole trace under each matrix. Expectation-maximization (EM) alternates between
-  calculating class probabilities and updating the matrices. A molecule with an 80% slow
-  probability contributes 80% of its expected slow-model counts to the slow matrix.
-  The average class probabilities give the population weights.
+- **Sequential:** Fit a two-state HMM to each molecule, cluster the log switching rates with K-means, and refit one pooled HMM per cluster. Rates that could not be reliably estimated were replaced with the ensemble median before clustering.
+- **Joint mixture:** Fit two HMMs together using expectation-maximization (EM). Each molecule gets a probability of belonging to either class, which is used to update the two transition matrices. For example, a molecule with an 80% slow-class probability contributes 80% of its expected transition counts to the slow model.
 
-The fits use 2 starts per individual HMM, 1 per pooled HMM, and 3 per mixture, keeping
-the highest-likelihood converged fit. On replicates 0 and 1 at all three lengths, increasing
-those counts to 3, 2 and 5 gave the same accuracy and changed mean relative error by less
-than 0.000001. Fit seeds are `[4242, rep, frames, method]` (0 for sequential, 1 for mixture).
+Forward–Backward was adapted from our team's tMAVEN acceleration work. We used 2 starts for individual HMMs, 1 for pooled HMMs, and 3 for the mixture, keeping the highest-likelihood converged fit.
 
 ## Results
 
-Entries are means ± sample standard deviations across 20 ensembles. For scoring, we choose
-the class labeling that matches the most simulated labels and apply it to both matrices.
-Kinetic error is the average of |estimate − truth| / truth over the four switching probabilities.
+Results are means ± sample standard deviations over 20 ensembles. We aligned the predicted slow/fast labels with the true labels before scoring. Kinetic error is the mean absolute relative error over the four switching probabilities.
 
 | Frames | Sequential accuracy | Mixture accuracy | Sequential kinetic error | Mixture kinetic error |
 |---:|---:|---:|---:|---:|
@@ -54,15 +30,13 @@ Kinetic error is the average of |estimate − truth| / truth over the four switc
 | 300 | 95.5% ± 1.5% | 97.9% ± 0.7% | 0.0478 ± 0.0186 | 0.0317 ± 0.0188 |
 | 1,000 | 100% ± 0% | 100% ± 0% | 0.0164 ± 0.0058 | 0.0164 ± 0.0058 |
 
-The joint fit had higher average accuracy and lower kinetic error at 100 and 300 frames.
-At 1,000 frames both methods recovered every class assignment, and their rate errors were
-nearly identical. These results concern balanced simulated populations with two fixed classes,
-known emissions, and well-separated fluorescence levels.
+The mixture fit improved classification accuracy and kinetic estimates at 100 and 300 frames. At 1,000 frames, both methods classified every molecule correctly and had nearly identical rate errors. These results are limited to balanced simulated populations with two fixed classes and known, well-separated fluorescence emissions.
+
 [Classification figure](figures/classification.png) · [Kinetic error figure](figures/kinetic_error.png)
 
 ## Run the experiment
 
-From this directory, in a Python 3.10 virtual environment, run
+From this directory, in a Python 3.10 virtual environment:
 
 ```bash
 python -m pip install -r requirements.txt
@@ -71,6 +45,4 @@ python run_experiment.py
 python plot_results.py
 ```
 
-The plotting command also works directly from the saved [replicate fits](results/fits.csv).
-[Assignments](results/assignments.csv) use 0 for slow and 1 for fast. 
-The forward–backward routine comes from the team's tMAVEN acceleration notebook.
+Plots can also be generated from the saved [replicate fits](results/fits.csv). The [assignments](results/assignments.csv) use 0 for slow and 1 for fast.

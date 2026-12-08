@@ -1,4 +1,5 @@
-"""Small checks for inference, fixed emissions, fitting, and event scoring."""
+"""Small checks for inference, fixed emissions, fitting, and event scoring
+to make sure the code is working as expected."""
 
 import itertools
 import unittest

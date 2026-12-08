@@ -2,6 +2,9 @@
 
 Adapted from the fused backward sweep and batched Viterbi in the team's
 `tMAVEN_HMM_CPU_GPU_Acceleration.ipynb` (embedded `consensus_cpu.py`).
+
+This implementation accepts arbitrary emission log-likelihoods, enabling both standard Gaussian
+and robust Gaussian-mixture emission models without changing the inference algorithms.
 """
 
 import numba as nb
@@ -89,7 +92,7 @@ def forward_backward(log_emission, transition, initial):
     """Return frame posteriors (N,T,2), pooled counts (2,2), and total log likelihood.
 
     log_emission[n,t,k] is log p(x[n,t] | state k). Each molecule starts from
-    initial. transition[i,j] is P(next=j | current=i). Zero probabilities are allowed.
+    initial. transition[i,j] is P(next=j | current=i). (Zero probabilities are allowed.)
     """
     emission, offsets, log_transition, log_initial = _prepare(log_emission, transition, initial)
     posterior, counts, likelihood = _forward_backward(emission, log_transition, log_initial)

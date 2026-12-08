@@ -1,4 +1,4 @@
-"""Two-state HMMs with fixed Gaussian emissions and one kinetic class per molecule."""
+"""Two-state HMMs with fixed Gaussian emissions and one kinetic class per molecule"""
 
 import numba as nb
 import numpy as np
@@ -10,8 +10,8 @@ MAX_STEPS = 5000
 REL_TOL = 1e-10
 
 
-def scaled_emissions(traces):
-    """Gaussian densities for both states at every frame, plus a log offset per trace."""
+def scaled_emissions(traces): # convert fluorescence traces to scaled Gaussian densities for HMM fitting
+    """Gaussian densities for both states at every frame, plus a log offset per trace"""
     sd = 1 / SNR
     residual = (traces[:, :, None] - MEANS) / sd
     log_density = -np.log(sd * np.sqrt(2 * np.pi)) - 0.5 * residual**2
@@ -22,13 +22,13 @@ def scaled_emissions(traces):
 
 @nb.njit(cache=True)
 def forward_backward(p_x_z, A, pi):
-    """Scaled forward–backward from the team notebook tMAVEN_HMM_CPU_GPU_Acceleration.ipynb.
+    """Scaled forward–backward implementation from the team notebook tMAVEN_HMM_CPU_GPU_Acceleration.ipynb.
 
     Its orig_forward_backward routine comes from tmaven/controllers/modeler/fxns/hmm.py.
 
     p_x_z: (T, K) emission likelihoods; A: (K, K) row-stochastic; pi: (K,).
     Returns state posteriors g (T, K), pairwise posteriors xi (T-1, K, K) and the log of
-    the sequence likelihood under the (possibly rescaled) emissions.
+    the sequence likelihood under the rescaled emissions
     """
     T, K = p_x_z.shape
     a = np.zeros((T, K), dtype=np.float64)
@@ -78,7 +78,7 @@ def forward_backward(p_x_z, A, pi):
 
 
 def random_matrices(rng, number):
-    """Draw starting switch probabilities uniformly on a log scale."""
+    """Draw starting switch probabilities uniformly on a log scale"""
     p01, p10 = 10 ** rng.uniform(-2.5, -0.5, size=(number, 2)).T
     matrices = np.empty((number, 2, 2))
     matrices[:, 0, 0] = 1 - p01
@@ -89,7 +89,7 @@ def random_matrices(rng, number):
 
 
 @nb.njit(cache=True)
-def update_matrix(counts, previous):
+def update_matrix(counts, previous): # update transition matrices using expected transitions from the E-step
     matrix = previous.copy()
     for state in range(2):
         total = counts[state].sum()
@@ -111,7 +111,7 @@ def converged(current, previous):
 
 @nb.njit(cache=True, parallel=True)
 def class_statistics(emissions, matrix):
-    """Score each molecule separately and sum its expected transitions over time."""
+    """Score each molecule separately and sum its expected transitions over time"""
     n = len(emissions)
     log_lik = np.empty(n)
     counts = np.empty((n, 2, 2))
@@ -121,7 +121,7 @@ def class_statistics(emissions, matrix):
     return log_lik, counts
 
 
-def mixture_e_step(emissions, offsets, matrices, weights):
+def mixture_e_step(emissions, offsets, matrices, weights): # compute responsibilites for every molecule
     n = len(emissions)
     log_joint = np.empty((n, 2))
     counts = np.empty((2, n, 2, 2))
@@ -130,14 +130,14 @@ def mixture_e_step(emissions, offsets, matrices, weights):
         log_weight = np.log(weights[c]) if weights[c] > 0 else -np.inf
         log_joint[:, c] = trace_ll + log_weight
 
-    # the class applies to a whole trace; both classes share its emission offset
+    # the class applies to a whole trace, both classes share its emission offset
     log_total = np.logaddexp(log_joint[:, 0], log_joint[:, 1])
     responsibilities = np.exp(log_joint - log_total[:, None])
     return responsibilities, (log_total + offsets).sum(), counts
 
 
-def fit_mixture(emissions, offsets, rng, starts=3):
-    """Select the converged two-class fit with the highest observed-data likelihood."""
+def fit_mixture(emissions, offsets, rng, starts=3): # fit a two-class mixture of HMMs to the supplied trajectories
+    """Select the converged two-class fit with the highest observed-data likelihood"""
     best = None
     best_ll = -np.inf
     for _ in range(starts):

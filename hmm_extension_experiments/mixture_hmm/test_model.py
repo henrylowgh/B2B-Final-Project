@@ -1,4 +1,4 @@
-"""Small numerical checks for the two-state experiment."""
+"""Small numerical checks for the two-state experiment to make sure the code is working as expected"""
 
 import itertools
 import unittest

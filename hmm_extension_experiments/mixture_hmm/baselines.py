@@ -1,4 +1,4 @@
-"""Fit each molecule, cluster its log switching rates, then refit one HMM per cluster."""
+"""Fit each molecule to individual HMM, cluster its log switching rates, then refit one HMM per cluster"""
 
 import numba as nb
 import numpy as np
@@ -8,7 +8,7 @@ from model import INITIAL, MAX_STEPS, converged, forward_backward, random_matric
 
 
 @nb.njit(cache=True)
-def fit_shared(emissions, offsets, starts):
+def fit_shared(emissions, offsets, starts): # fit one HMM transition matrix to the supplied trajectories
     """Fit one matrix to the supplied traces, keeping the best converged start."""
     best_ll = -np.inf
     best_matrix = starts[0].copy()
@@ -38,6 +38,8 @@ def fit_shared(emissions, offsets, starts):
 
 
 def fit_sequential(emissions, offsets, rng, individual_starts=2, pooled_starts=1):
+    # function for generating sequential baseline: fit each molecule to individual HMM,
+    # cluster its log switching rates, then refit one HMM per cluster
     n, frames, _ = emissions.shape
     starts = random_matrices(rng, individual_starts)
     rates = np.empty((n, 2))

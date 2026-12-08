@@ -1,9 +1,10 @@
-"""Fit a shared two-state transition matrix with fixed Gaussian or contaminated emissions."""
+"""Fit a shared two-state transition matrix with fixed Gaussian or contaminated emissions"""
 
 import numpy as np
 
 from .inference import forward_backward, viterbi
 
+# constants used for both the standard Gaussian and robust Gaussian-mixture emission models
 MEANS = np.array([0.0, 1.0])
 CLEAN_SD = 1 / 9
 BROAD_SD = 9 * CLEAN_SD

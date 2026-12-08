@@ -1,4 +1,4 @@
-"""Summarize the two methods across ensembles and draw the two coursework figures."""
+"""Summarize the two methods across ensembles and draw figures"""
 
 import csv
 from pathlib import Path

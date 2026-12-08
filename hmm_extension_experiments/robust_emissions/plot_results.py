@@ -1,4 +1,4 @@
-"""Summarize the fits across ensembles and plot means with sample standard deviations."""
+"""Summarize the fits across ensembles and plot means with sample standard deviations"""
 
 import matplotlib
 matplotlib.use("Agg")

@@ -8,6 +8,7 @@ import numpy as np
 
 from .model import fit
 
+# re-use Figure 4a reproduction data from the original paper, which has 20 ensembles of 300 traces each
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parents[1] / "panel4a_sim/traces/T0300"
 RATES = (0.0, 0.005, 0.02)
