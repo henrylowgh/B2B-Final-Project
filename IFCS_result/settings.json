@@ -1,0 +1,27 @@
+{
+ "LIGAND": [
+  0.0,
+  0.5,
+  1.0,
+  2.0,
+  5.0,
+  10.0,
+  20.0
+ ],
+ "N_TRACES": 40,
+ "N_FRAMES": 500,
+ "SNR": 9.0,
+ "RATES": {
+  "k_AB": 0.03,
+  "k_BA": 0.25,
+  "kon_A": 0.003,
+  "koff_A": 0.12,
+  "kon_B": 0.03,
+  "koff_B": 0.015,
+  "k_AB_L": 0.25,
+  "k_BA_L": 0.026041666666666664
+ },
+ "GLOBAL_RESTARTS": 4,
+ "HMM_STARTS": 3,
+ "HMM_MAXITER": 600
+}
