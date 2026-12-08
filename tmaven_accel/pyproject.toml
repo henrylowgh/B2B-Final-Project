@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tmaven-accel"
+version = "0.2.0"
+description = "CPU & GPU Accelerated Single-Molecule Hidden Markov Models for tMAVEN (Verma et al., Biophysical Journal 2024)"
+readme = "README.md"
+license = {text = "GPL-3.0-or-later"}
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.23",
+    "scipy>=1.9",
+    "numba>=0.57",
+]
+
+[project.optional-dependencies]
+jax = ["jax>=0.4.20", "jaxlib>=0.4.20"]
+gpu = ["cupy-cuda12x>=12.0"]
+notebooks = ["matplotlib>=3.6", "seaborn>=0.12", "pandas>=1.5", "tqdm>=4.64", "nbformat>=5.7"]
+dev = ["pytest>=7.0", "jax>=0.4.20", "jaxlib>=0.4.20", "matplotlib>=3.6", "seaborn>=0.12", "pandas>=1.5", "tqdm>=4.64", "nbformat>=5.7"]
+
+[project.scripts]
+tmaven-accel = "tmaven_accel.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["tmaven_accel*"]
